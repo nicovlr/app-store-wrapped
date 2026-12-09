@@ -1,0 +1,15 @@
+{
+  "name": "app-store-wrapped",
+  "owner": {
+    "name": "nicovlr",
+    "url": "https://github.com/nicovlr"
+  },
+  "description": "App Store Wrapped: your App Store year as a video, from your own App Store Connect data.",
+  "plugins": [
+    {
+      "name": "app-store-wrapped",
+      "source": "./",
+      "description": "An animated App Store Wrapped (MP4 and PNG) from your App Store Connect data, in percentages. Local and read-only."
+    }
+  ]
+}
