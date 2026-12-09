@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "app-store-wrapped",
   "displayName": "App Store Wrapped",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "App Store Wrapped for iOS and macOS developers: Claude turns your own App Store Connect data into an animated card and story (MP4 and PNG) for a week, a month, a year or since launch, in percentages only. Local, read-only, Python standard library only.",
   "author": {
     "name": "nicovlr",
