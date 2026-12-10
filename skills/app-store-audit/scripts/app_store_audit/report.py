@@ -11,7 +11,7 @@ from typing import List, Optional, Tuple
 
 from . import analysis as A
 from . import referrers as R
-from .fetch import ensure_dir, read_json
+from .fetch import DataError, ensure_dir, read_json
 
 SOURCE_HINT = {
     "App Store search": "searched the App Store",
@@ -76,10 +76,14 @@ class AppData:
         self.crash_folder = os.path.isdir(os.path.join(base, "crashes"))
         self.downloads_detailed, _ = A.latest_by_date(os.path.join(base, "downloads-detailed"), app.app_id)
         self.discovery_detailed, _ = A.latest_by_date(os.path.join(base, "discovery-detailed"), app.app_id)
-        self.bundle_names = read_json(os.path.join(cfg.data_dir, "_lookup", "bundles.json"), {}) or {}
+        try:                  # a cache of app names: a broken one is rebuilt by the next lookup
+            self.bundle_names = read_json(os.path.join(cfg.data_dir, "_lookup", "bundles.json"), {}) or {}
+        except DataError:
+            self.bundle_names = {}
         self.by_source = A.downloads_by_source(self.downloads)
         self.info = read_json(os.path.join(self.dir, "app.json"), {}) or {}
-        self.reviews = read_json(os.path.join(self.dir, "reviews.json"))
+        reviews = read_json(os.path.join(self.dir, "reviews.json"))
+        self.reviews = [r for r in reviews if isinstance(r, dict)] if isinstance(reviews, list) else None
         self.versions = read_json(os.path.join(self.dir, "versions.json"))
         self.ranks = self._snapshots()
         # first release date, from the public lookup saved with the ranks (None until `fetch` has run)
@@ -98,7 +102,13 @@ class AppData:
         if not os.path.isdir(folder):
             return []
         names = sorted(n for n in os.listdir(folder) if n.endswith(".json") and n[:4].isdigit())
-        return [(n[:10], read_json(os.path.join(folder, n))) for n in names]
+        snaps = []
+        for name in names:
+            try:
+                snaps.append((name[:10], read_json(os.path.join(folder, name))))
+            except DataError:     # a snapshot cut short: the others still say where the app ranks
+                continue
+        return [(day, snap) for day, snap in snaps if isinstance(snap, dict)]
 
     def referrers(self, days: int = 30, end: Optional[dt.date] = None) -> Optional[dict]:
         if not self.by_source:
@@ -356,7 +366,7 @@ def section_reviews(d: AppData) -> List[str]:
     pending = [r for r in d.reviews if not r.get("answered")]
     lines = ["## Reviews without a reply", "", f"{len(d.reviews)} written review(s), {len(pending)} without a reply.", ""]
     for r in pending[:20]:
-        lines.append(f"- `{r['id']}` {r['date']} {r.get('territory') or ''} {r.get('rating')}★ "
+        lines.append(f"- `{r.get('id', '?')}` {r.get('date', '')} {r.get('territory') or ''} {r.get('rating')}★ "
                      f"\"{clip(r.get('title'), 80)}\": {clip(r.get('body'))}")
     if pending:
         lines += ["", "Replies are public. Draft them freely; post one only after the user approves the exact text."]

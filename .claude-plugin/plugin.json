@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "app-store-wrapped",
   "displayName": "App Store Wrapped",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "The App Store Wrapped skill for Claude Code and Codex: your own App Store Connect data as a story to tap through with music, and MP4 and PNG files to post, for a week, a month, a year or since launch, in percentages only. Local, read-only, Python standard library only.",
   "author": {
     "name": "nicovlr",
